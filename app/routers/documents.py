@@ -10,7 +10,8 @@ from app.rag.loaders import load_text
 from app.rag.vectorstore import delete_document_chunks, upsert_chunks
 from app.rate_limit import rate_limit
 from app.schemas.documents import DocumentInfo
-from app.store import documents
+from app.store import delete_document as store_delete_document
+from app.store import document_exists, list_documents, save_document
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -19,8 +20,8 @@ MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024
 
 
 @router.get("", response_model=list[DocumentInfo])
-def list_documents():
-    return list(documents.values())
+def get_documents():
+    return list_documents()
 
 
 @router.post("/ingest", response_model=DocumentInfo, dependencies=[Depends(rate_limit)])
@@ -79,13 +80,13 @@ async def ingest_document(file: UploadFile = File(...)):
         chunk_count=len(chunks),
         ingested_at=datetime.now(timezone.utc),
     )
-    documents[doc_id] = info
+    save_document(info)
     return info
 
 
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_document(document_id: str):
-    if document_id not in documents:
+    if not document_exists(document_id):
         raise HTTPException(status_code=404, detail="Document not found")
 
     documents_dir = Path(settings.documents_dir)
@@ -93,4 +94,4 @@ def delete_document(document_id: str):
         path.unlink()
 
     delete_document_chunks(document_id)
-    del documents[document_id]
+    store_delete_document(document_id)
