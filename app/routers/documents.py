@@ -2,14 +2,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
 
 from app.config import settings
 from app.rag.chunking import chunk_text
 from app.rag.loaders import load_text
 from app.rag.vectorstore import delete_document_chunks, upsert_chunks
 from app.rate_limit import rate_limit
-from app.schemas.documents import DocumentInfo
+from app.schemas.documents import DocumentInfo, DocumentListResponse
 from app.store import delete_document as store_delete_document
 from app.store import document_exists, list_documents, save_document
 
@@ -19,9 +19,13 @@ ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md"}
 MAX_FILE_SIZE_BYTES = 20 * 1024 * 1024
 
 
-@router.get("", response_model=list[DocumentInfo])
-def get_documents():
-    return list_documents()
+@router.get("", response_model=DocumentListResponse)
+def get_documents(
+    limit: int = Query(default=20, ge=1, le=100),
+    offset: int = Query(default=0, ge=0),
+):
+    items, total = list_documents(limit=limit, offset=offset)
+    return DocumentListResponse(items=items, total=total, limit=limit, offset=offset)
 
 
 @router.post("/ingest", response_model=DocumentInfo, dependencies=[Depends(rate_limit)])

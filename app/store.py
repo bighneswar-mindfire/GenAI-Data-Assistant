@@ -4,12 +4,17 @@ from app.db import engine
 from app.schemas.documents import DocumentInfo
 
 
-def list_documents() -> list[DocumentInfo]:
+def list_documents(limit: int = 20, offset: int = 0) -> tuple[list[DocumentInfo], int]:
     with engine.connect() as conn:
         rows = conn.execute(
-            text("SELECT id, filename, content_type, chunk_count, ingested_at FROM app.documents ORDER BY ingested_at")
+            text(
+                "SELECT id, filename, content_type, chunk_count, ingested_at FROM app.documents "
+                "ORDER BY ingested_at LIMIT :limit OFFSET :offset"
+            ),
+            {"limit": limit, "offset": offset},
         ).mappings().all()
-    return [DocumentInfo(**row) for row in rows]
+        total = conn.execute(text("SELECT COUNT(*) FROM app.documents")).scalar_one()
+    return [DocumentInfo(**row) for row in rows], total
 
 
 def document_exists(document_id: str) -> bool:

@@ -9,3 +9,10 @@ class DocumentInfo(BaseModel):
     content_type: str
     chunk_count: int
     ingested_at: datetime
+
+
+class DocumentListResponse(BaseModel):
+    items: list[DocumentInfo]
+    total: int
+    limit: int
+    offset: int
