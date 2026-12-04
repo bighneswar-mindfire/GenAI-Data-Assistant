@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-from app.llm import get_chat_llm
+from app.llm import get_chat_llm, structured_output_method
 
 Route = Literal["document", "sql", "combined"]
 
@@ -12,7 +12,7 @@ class RouteDecision(BaseModel):
 
 
 _llm = get_chat_llm()
-_classifier = _llm.with_structured_output(RouteDecision, method="function_calling")
+_classifier = _llm.with_structured_output(RouteDecision, method=structured_output_method())
 
 CLASSIFY_PROMPT = """Classify the question below into exactly one category:
 

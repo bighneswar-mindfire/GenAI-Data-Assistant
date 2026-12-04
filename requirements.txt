@@ -8,12 +8,17 @@ python-multipart
 langchain
 langchain-text-splitters
 langchain-ollama
+langchain-groq
 langchain-qdrant
 qdrant-client
 pypdf
 python-docx
 
 langgraph
+
+# MCP server
+mcp>=2,<3
+
 sqlalchemy
 psycopg2-binary
 

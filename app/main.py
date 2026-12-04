@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import settings
+from app.mcp_server.http import mount_mcp
 from app.routers import chat, documents, health
 
 logger = logging.getLogger("app")
@@ -26,6 +27,9 @@ app.add_middleware(
 app.include_router(health.router)
 app.include_router(documents.router)
 app.include_router(chat.router)
+
+if settings.mcp_enabled:
+    mount_mcp(app)
 
 
 @app.exception_handler(Exception)
