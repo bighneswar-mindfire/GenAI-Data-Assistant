@@ -4,14 +4,23 @@ pydantic-settings
 python-dotenv
 python-multipart
 
-# RAG / SQL agent (added as those features are built)
+# RAG
 langchain
-langgraph
+langchain-text-splitters
 langchain-ollama
+langchain-groq
 langchain-qdrant
 qdrant-client
-sqlalchemy
-psycopg2-binary
 pypdf
 python-docx
-unstructured
+
+langgraph
+
+# MCP server
+mcp>=2,<3
+
+sqlalchemy
+psycopg2-binary
+
+# tests
+pytest
